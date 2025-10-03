@@ -55,9 +55,9 @@
                         </select>
                     </div>
 
-                    <!-- Journey Date -->
+                    <!-- Journey Date (Flatpickr Added) -->
                     <div class="col-6">
-                        <input type="date" class="form-control rounded-pill shadow-sm" name="date" required>
+                        <input type="text" id="journeyDate" class="form-control rounded-pill shadow-sm" name="date" placeholder="Select Date" required>
                     </div>
 
                     <!-- Choose Class Dropdown -->
@@ -65,10 +65,10 @@
                         <select class="form-select rounded-pill shadow-sm" name="class" required>
                             <option value="" selected disabled>Choose Class</option>
                             <option>AC</option>
-                <option>Berth</option>
-                <option>Shovon</option>
-                <option>Shovon Chair</option>
-                <option>First Class</option>
+                            <option>Berth</option>
+                            <option>Shovon</option>
+                            <option>Shovon Chair</option>
+                            <option>First Class</option>
                         </select>
                     </div>
 
@@ -192,4 +192,33 @@
 }
 </style>
 
-@endsection
+<!-- ================= Flatpickr CDN ================= -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        let today = new Date();
+        let highlightDates = [];
+
+       
+        for (let i = 0; i <= 3; i++) {
+            let d = new Date();
+            d.setDate(today.getDate() + i);
+            highlightDates.push(d.toISOString().split('T')[0]);
+        }
+
+        flatpickr("#journeyDate", {
+            dateFormat: "Y-m-d",
+            defaultDate: highlightDates[0], 
+            onDayCreate: function(dObj, dStr, fp, dayElem) {
+                let dateStr = dayElem.dateObj.toISOString().split('T')[0];
+                if (highlightDates.includes(dateStr)) {
+                    dayElem.style.backgroundColor = "#28a745";  // Green highlight
+                    dayElem.style.color = "#fff";
+                    dayElem.style.borderRadius = "50%";
+                }
+            }
+        });
+    });
+</script>

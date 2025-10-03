@@ -25,20 +25,39 @@ class BookingController extends Controller
             'name' => 'required|string',
             'phone' => 'required|string',
             'class' => 'required|string',
-            'passengers' => 'required|integer|min:1',
+            'passengers' => 'required|integer|min:1|max:5',
+            'selected_seats' => 'required|string',
         ]);
 
         $schedule = TrainSchedule::with('train')->findOrFail($data['schedule_id']);
 
+        // Map user-selected class to actual database seat column
+        $classColumnMap = [
+            'AC' => 'seats_ac',
+            'Berth' => 'seats_sleeper',
+            'Shovon' => 'seats_general',
+            'Shovon Chair' => 'seats_general',
+            'First Class' => 'seats_ac',
+        ];
+
+        $selectedClass = $data['class'];
+        $class_column = $classColumnMap[$selectedClass] ?? 'seats_ac';
+
         // Seat availability check
-        $class_column = 'seats_' . strtolower($data['class']); // ex: seats_ac
         if ($schedule->$class_column < $data['passengers']) {
-            return back()->with('error', 'Not enough seats available in ' . $data['class'] . ' class.');
+            return back()->with('error', '❌ Not enough seats available in ' . $selectedClass . ' class.');
         }
 
-        DB::transaction(function () use ($data, $schedule, &$booking, $class_column) {
-            // Decrement seats
+        DB::transaction(function () use ($data, $schedule, &$booking, $selectedClass, $class_column, $request) {
             $schedule->decrement($class_column, $data['passengers']);
+
+            // Extra passengers
+            $extra_passengers = [];
+            $names = $request->input('passenger_names', []);
+            $phones = $request->input('passenger_phones', []);
+            for ($i = 0; $i < count($names); $i++) {
+                $extra_passengers[] = ['name'=>$names[$i],'phone'=>$phones[$i]];
+            }
 
             // Create Booking
             $booking = Booking::create([
@@ -46,18 +65,20 @@ class BookingController extends Controller
                 'schedule_id' => $data['schedule_id'],
                 'name' => $data['name'],
                 'phone' => $data['phone'],
-                'class' => $data['class'],
+                'class' => $selectedClass,
                 'passengers' => $data['passengers'],
                 'status' => 'confirmed',
+                'extra_passengers' => $extra_passengers,
+                'selected_seats' => explode(',', $data['selected_seats']),
             ]);
 
-            // Create Ticket
+            $ticketPrice = $schedule->train->class_rates[$selectedClass] ?? 200;
             Ticket::create([
                 'booking_id' => $booking->id,
                 'passenger_name' => $data['name'],
-                'class' => $data['class'],
+                'class' => $selectedClass,
                 'quantity' => $data['passengers'],
-                'total_price' => $data['passengers'] * $schedule->train->class_rates[$data['class']],
+                'total_price' => $data['passengers'] * $ticketPrice,
             ]);
         });
 

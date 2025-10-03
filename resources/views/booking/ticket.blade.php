@@ -1,9 +1,7 @@
 @extends('layouts.app')
-
 @section('content')
 <div class="container mt-5">
     <h3>Your Ticket</h3>
-
     <p><strong>PNR:</strong> {{ $booking->pnr }}</p>
     <p><strong>Main Passenger Name:</strong> {{ $booking->ticket->passenger_name ?? $booking->name }}</p>
     <p><strong>Main Passenger Phone:</strong> {{ $booking->phone }}</p>
@@ -12,12 +10,14 @@
     <p><strong>Class:</strong> {{ $booking->ticket->class ?? $booking->class }}</p>
     <p><strong>Passengers:</strong> {{ $booking->ticket->quantity ?? $booking->passengers }}</p>
 
+    <p><strong>Selected Seats:</strong> {{ implode(', ', $booking->selected_seats ?? []) }}</p>
+
     <p><strong>Extra Passengers Info:</strong></p>
-    @if($booking->extra_passengers && count($booking->extra_passengers) > 0)
+    @if($booking->extra_passengers && count($booking->extra_passengers)>0)
         <ul>
-            @foreach($booking->extra_passengers as $idx => $p)
-                <li>Passenger {{ $idx + 2 }}: {{ $p['name'] }} ({{ $p['phone'] }})</li>
-            @endforeach
+        @foreach($booking->extra_passengers as $idx=>$p)
+            <li>Passenger {{ $idx+2 }}: {{ $p['name'] }} ({{ $p['phone'] }})</li>
+        @endforeach
         </ul>
     @else
         <p>None</p>

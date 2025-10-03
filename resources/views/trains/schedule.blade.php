@@ -5,6 +5,13 @@
 @section('content')
 <div class="container mt-5">
 
+    <!-- Error Message -->
+    @if(!empty($error))
+    <div class="alert alert-danger text-center mb-3">
+        {{ $error }}
+    </div>
+    @endif
+
     <!-- Page Heading -->
     <div class="text-center mb-5">
         <h2 class="display-6 fw-bold text-dark">
@@ -16,7 +23,7 @@
     <!-- Search Filter -->
     <form class="row g-3 mb-4 justify-content-center" action="{{ route('trains.schedule') }}" method="get">
         <div class="col-md-3">
-            <select class="form-select rounded-pill shadow-sm" name="from">
+            <select class="form-select rounded-pill shadow-sm" name="from" required>
                 <option value="" selected disabled>From (City)</option>
                 @foreach($cities as $city)
                     <option value="{{ $city }}" {{ request('from') == $city ? 'selected' : '' }}>
@@ -25,8 +32,9 @@
                 @endforeach
             </select>
         </div>
+
         <div class="col-md-3">
-            <select class="form-select rounded-pill shadow-sm" name="to">
+            <select class="form-select rounded-pill shadow-sm" name="to" required>
                 <option value="" selected disabled>To (City)</option>
                 @foreach($cities as $city)
                     <option value="{{ $city }}" {{ request('to') == $city ? 'selected' : '' }}>
@@ -35,9 +43,23 @@
                 @endforeach
             </select>
         </div>
+
         <div class="col-md-3">
-            <input type="date" class="form-control rounded-pill shadow-sm" name="date" value="{{ request('date') }}">
+            <!-- Date Dropdown -->
+            <select class="form-select rounded-pill shadow-sm" name="date" required>
+                <option value="" disabled selected>Select Date</option>
+                @for ($i = 0; $i < 10; $i++) {{-- Example: next 10 days --}}
+                    @php
+                        $date = \Carbon\Carbon::today()->addDays($i);
+                    @endphp
+                    <option value="{{ $date->toDateString() }}" 
+                        {{ request('date') == $date->toDateString() ? 'selected' : '' }}>
+                        {{ $date->format('d M Y') }}
+                    </option>
+                @endfor
+            </select>
         </div>
+
         <div class="col-md-2">
             <button class="btn btn-success rounded-pill w-100">Filter</button>
         </div>
@@ -65,7 +87,8 @@
                         <td>{{ \Carbon\Carbon::parse($schedule->departure_time)->format('h:i A') }}</td>
                         <td>{{ \Carbon\Carbon::parse($schedule->arrival_time)->format('h:i A') }}</td>
                         <td>
-                            <a href="{{ route('booking.create', $schedule->id) }}" class="btn btn-sm btn-outline-success rounded-pill">
+                            <a href="{{ route('booking.create', $schedule->id) }}" 
+                               class="btn btn-sm btn-outline-success rounded-pill">
                                 Book Now
                             </a>
                         </td>
@@ -83,39 +106,14 @@
     </div>
 </div>
 
-<!-- ================= CSS ================= -->
 <style>
-.table-responsive {
-    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
-}
-
-.table th, .table td {
-    vertical-align: middle;
-}
-
-.table-striped tbody tr:nth-of-type(odd) {
-    background-color: #f9f9f9;
-}
-
-.table-success {
-    background-color: #e6f4ea !important;
-}
-
-.form-select, .btn, .form-control {
-    transition: all 0.3s ease;
-}
-
-.form-select:hover, .form-control:hover {
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-}
-
-.btn-success:hover {
-    background: #0f6f3e;
-    border-color: #0f6f3e;
-}
-
-@media (max-width: 768px) {
-    .display-6 { font-size: 1.8rem; }
-}
+.table-responsive { box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+.table th, .table td { vertical-align: middle; }
+.table-striped tbody tr:nth-of-type(odd) { background-color: #f9f9f9; }
+.table-success { background-color: #e6f4ea !important; }
+.form-select, .btn, .form-control { transition: all 0.3s ease; }
+.form-select:hover, .form-control:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+.btn-success:hover { background: #0f6f3e; border-color: #0f6f3e; }
+@media (max-width: 768px) { .display-6 { font-size: 1.8rem; } }
 </style>
 @endsection
