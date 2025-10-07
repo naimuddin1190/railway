@@ -5,6 +5,7 @@
     <p><strong>PNR:</strong> {{ $booking->pnr }}</p>
     <p><strong>Main Passenger Name:</strong> {{ $booking->ticket->passenger_name ?? $booking->name }}</p>
     <p><strong>Main Passenger Phone:</strong> {{ $booking->phone }}</p>
+    <p><strong>Main Passenger Email:</strong> {{ $booking->email }}</p> <!-- Added -->
     <p><strong>Train:</strong> {{ $booking->schedule->train->name }}</p>
     <p><strong>Journey Date:</strong> {{ $booking->schedule->run_date->format('d-m-Y') }}</p>
     <p><strong>Class:</strong> {{ $booking->ticket->class ?? $booking->class }}</p>

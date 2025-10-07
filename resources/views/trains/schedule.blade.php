@@ -54,7 +54,7 @@
                     @endphp
                     <option value="{{ $date->toDateString() }}" 
                         {{ request('date') == $date->toDateString() ? 'selected' : '' }}>
-                        {{ $date->format('d M Y') }}
+                        {{ $date->format('Y-m-d') }}
                     </option>
                 @endfor
             </select>

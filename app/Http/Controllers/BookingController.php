@@ -8,6 +8,8 @@ use App\Models\TrainSchedule;
 use App\Models\Ticket;
 use Barryvdh\DomPDF\Facade\Pdf as PDF;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\TicketMail;
 
 class BookingController extends Controller
 {
@@ -24,6 +26,7 @@ class BookingController extends Controller
             'schedule_id' => 'required|exists:train_schedules,id',
             'name' => 'required|string',
             'phone' => 'required|string',
+            'email' => 'required|email', // ✅ added email validation
             'class' => 'required|string',
             'passengers' => 'required|integer|min:1|max:5',
             'selected_seats' => 'required|string',
@@ -56,7 +59,7 @@ class BookingController extends Controller
             $names = $request->input('passenger_names', []);
             $phones = $request->input('passenger_phones', []);
             for ($i = 0; $i < count($names); $i++) {
-                $extra_passengers[] = ['name'=>$names[$i],'phone'=>$phones[$i]];
+                $extra_passengers[] = ['name' => $names[$i], 'phone' => $phones[$i]];
             }
 
             // Create Booking
@@ -65,6 +68,7 @@ class BookingController extends Controller
                 'schedule_id' => $data['schedule_id'],
                 'name' => $data['name'],
                 'phone' => $data['phone'],
+                'email' => $data['email'], // ✅ add email in booking table
                 'class' => $selectedClass,
                 'passengers' => $data['passengers'],
                 'status' => 'confirmed',
@@ -82,7 +86,18 @@ class BookingController extends Controller
             ]);
         });
 
-        return redirect()->route('booking.ticket', $booking->pnr);
+        // Generate PDF
+        $pdf = PDF::loadView('booking.ticket_pdf', [
+            'booking' => $booking,
+            'ticket' => $booking->ticket
+        ]);
+
+        // ✅ Send ticket via email
+        Mail::to($data['email'])->send(new TicketMail($booking, $pdf));
+
+        // Redirect to ticket page
+        return redirect()->route('booking.ticket', $booking->pnr)
+                         ->with('success', '✅ Booking successful! Ticket sent to your email.');
     }
 
     // Show ticket by PNR
@@ -99,6 +114,6 @@ class BookingController extends Controller
         $ticket = $booking->ticket;
 
         $pdf = PDF::loadView('booking.ticket_pdf', compact('booking', 'ticket'));
-        return $pdf->download('ticket_'.$booking->pnr.'.pdf');
+        return $pdf->download('ticket_' . $booking->pnr . '.pdf');
     }
 }

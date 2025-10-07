@@ -4,60 +4,16 @@
     <meta charset="utf-8">
     <title>Ticket {{ $booking->pnr }}</title>
     <style>
-        body {
-            font-family: DejaVu Sans, sans-serif;
-            margin: 0;
-            padding: 0;
-            background: #f5f5f5;
-        }
-        .ticket {
-            max-width: 700px;
-            margin: 30px auto;
-            background: #fff;
-            border: 2px solid #333;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 0 15px rgba(0,0,0,0.2);
-        }
-        .header {
-            background: #004aad;
-            color: #fff;
-            padding: 15px;
-            text-align: center;
-            font-size: 24px;
-            font-weight: bold;
-        }
-        .section {
-            padding: 15px 20px;
-            border-bottom: 1px solid #ddd;
-        }
-        .section:last-child {
-            border-bottom: none;
-        }
-        .section h3 {
-            margin: 0 0 10px 0;
-            font-size: 18px;
-            color: #004aad;
-        }
-        .row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 8px;
-        }
-        .row strong {
-            color: #333;
-        }
-        ul {
-            padding-left: 20px;
-            margin: 0;
-        }
-        .footer {
-            background: #f1f1f1;
-            text-align: center;
-            padding: 10px;
-            font-size: 14px;
-            color: #555;
-        }
+        body { font-family: DejaVu Sans, sans-serif; margin:0; padding:0; background:#f5f5f5; }
+        .ticket { max-width:700px; margin:30px auto; background:#fff; border:2px solid #333; border-radius:10px; overflow:hidden; box-shadow:0 0 15px rgba(0,0,0,0.2); }
+        .header { background:#004aad; color:#fff; padding:15px; text-align:center; font-size:24px; font-weight:bold; }
+        .section { padding:15px 20px; border-bottom:1px solid #ddd; }
+        .section:last-child { border-bottom:none; }
+        .section h3 { margin:0 0 10px 0; font-size:18px; color:#004aad; }
+        .row { display:flex; justify-content:space-between; margin-bottom:8px; }
+        .row strong { color:#333; }
+        ul { padding-left:20px; margin:0; }
+        .footer { background:#f1f1f1; text-align:center; padding:10px; font-size:14px; color:#555; }
     </style>
 </head>
 <body>
@@ -68,6 +24,7 @@
             <h3>Passenger Info</h3>
             <div class="row"><strong>Main Passenger:</strong> {{ $booking->ticket->passenger_name ?? $booking->name }}</div>
             <div class="row"><strong>Phone:</strong> {{ $booking->phone }}</div>
+            <div class="row"><strong>Email:</strong> {{ $booking->email }}</div> <!-- Added -->
             <div class="row"><strong>Extra Passengers:</strong></div>
             @if($booking->extra_passengers && count($booking->extra_passengers) > 0)
                 <ul>

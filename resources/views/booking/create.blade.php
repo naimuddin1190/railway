@@ -33,6 +33,12 @@
                     <input name="phone" class="form-control" required>
                 </div>
 
+                <!-- NEW EMAIL INPUT -->
+                <div class="mb-3">
+                    <label>Main Passenger Email</label>
+                    <input name="email" type="email" class="form-control" required>
+                </div>
+
                 <div class="mb-3">
                     <label>Class</label>
                     <select name="class" id="classSelect" class="form-select" required>
@@ -142,20 +148,20 @@ const rows = Math.ceil(maxSeats / seatsPerRow);
 const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 let seatLayout = [];
 
-for(let i=0;i<rows;i++){
+for (let i = 0; i < rows; i++) {
     const rowLetter = letters[i];
     let rowSeats = [];
-    for(let j=1;j<=seatsPerRow;j++){
+    for (let j = 1; j <= seatsPerRow; j++) {
         rowSeats.push(rowLetter + j);
     }
     seatLayout.push(rowSeats);
 }
 
-let bookedSeats = [];
+let bookedSeats = []; // Later fetched from server if needed
 let selectedSeats = [];
 
 // Render seats into left/right columns
-function renderSeats(){
+function renderSeats() {
     seatContainerLeft.innerHTML = '';
     seatContainerRight.innerHTML = '';
     seatLayout.forEach((row, idx) => {
@@ -164,29 +170,29 @@ function renderSeats(){
         row.forEach(seat => {
             const div = document.createElement('div');
             div.classList.add('seat');
-            if(bookedSeats.includes(seat)) div.classList.add('unavailable');
+            if (bookedSeats.includes(seat)) div.classList.add('unavailable');
             else div.classList.add('available');
             div.textContent = seat;
             div.dataset.seat = seat;
             rowDiv.appendChild(div);
         });
-        if(idx < Math.ceil(seatLayout.length/2)) seatContainerLeft.appendChild(rowDiv);
+        if (idx < Math.ceil(seatLayout.length / 2)) seatContainerLeft.appendChild(rowDiv);
         else seatContainerRight.appendChild(rowDiv);
     });
 }
 renderSeats();
 
 // Seat click
-function handleSeatClick(e){
-    if(!e.target.classList.contains('seat') || e.target.classList.contains('unavailable')) return;
+function handleSeatClick(e) {
+    if (!e.target.classList.contains('seat') || e.target.classList.contains('unavailable')) return;
     const seatId = e.target.dataset.seat;
-    const passengerCount = parseInt(passengersInput.value)||1;
+    const passengerCount = parseInt(passengersInput.value) || 1;
 
-    if(selectedSeats.includes(seatId)){
-        selectedSeats = selectedSeats.filter(s=>s!==seatId);
+    if (selectedSeats.includes(seatId)) {
+        selectedSeats = selectedSeats.filter(s => s !== seatId);
         e.target.classList.remove('selected');
     } else {
-        if(selectedSeats.length>=passengerCount){
+        if (selectedSeats.length >= passengerCount) {
             alert("Select seats equal to passenger number.");
             return;
         }
@@ -195,66 +201,70 @@ function handleSeatClick(e){
     }
     selectedSeatsInput.value = selectedSeats.join(',');
 }
+
 seatContainerLeft.addEventListener('click', handleSeatClick);
 seatContainerRight.addEventListener('click', handleSeatClick);
 
 // Update price + extra passengers
-function updateBooking(){
-    let count = parseInt(passengersInput.value)||1;
-    if(count>5){ alert("Maximum 5 passengers allowed."); passengersInput.value=count=5; }
+function updateBooking() {
+    let count = parseInt(passengersInput.value) || 1;
+    if (count > 5) { alert("Maximum 5 passengers allowed."); passengersInput.value = count = 5; }
 
-    priceDisplay.value = count*ticketPrice+" Taka";
-    totalPriceHidden.value = count*ticketPrice;
+    priceDisplay.value = count * ticketPrice + " Taka";
+    totalPriceHidden.value = count * ticketPrice;
 
     // Extra passengers
     extraPassengersDiv.innerHTML = '';
-    if(count>1){
-        for(let i=2;i<=count;i++){
+    if (count > 1) {
+        for (let i = 2; i <= count; i++) {
             const html = `<div class="extra-passenger">
                 <label>Passenger ${i} Name</label>
                 <input type="text" name="passenger_names[]" class="form-control" required>
                 <label class="mt-2">Passenger ${i} Phone</label>
                 <input type="text" name="passenger_phones[]" class="form-control" required>
+                <label class="mt-2">Passenger ${i} Email</label>
+                <input type="email" name="passenger_emails[]" class="form-control" required>
             </div>`;
             extraPassengersDiv.insertAdjacentHTML('beforeend', html);
         }
     }
 
     // Adjust selected seats if over passenger count
-    if(selectedSeats.length>count){
-        selectedSeats = selectedSeats.slice(0,count);
+    if (selectedSeats.length > count) {
+        selectedSeats = selectedSeats.slice(0, count);
         selectedSeatsInput.value = selectedSeats.join(',');
-        document.querySelectorAll('.seat.selected').forEach(s=>s.classList.remove('selected'));
-        selectedSeats.forEach(seat=>{
-            const div=document.querySelector(`.seat[data-seat="${seat}"]`);
-            if(div) div.classList.add('selected');
+        document.querySelectorAll('.seat.selected').forEach(s => s.classList.remove('selected'));
+        selectedSeats.forEach(seat => {
+            const div = document.querySelector(`.seat[data-seat="${seat}"]`);
+            if (div) div.classList.add('selected');
         });
     }
 }
+
 passengersInput.addEventListener('input', updateBooking);
 updateBooking();
 
 // Payment selection
-document.querySelectorAll('.payment-card').forEach(card=>{
-    card.addEventListener('click', function(){
-        document.querySelectorAll('.payment-card').forEach(c=>c.classList.remove('selected'));
+document.querySelectorAll('.payment-card').forEach(card => {
+    card.addEventListener('click', function () {
+        document.querySelectorAll('.payment-card').forEach(c => c.classList.remove('selected'));
         this.classList.add('selected');
         document.getElementById('payment_method').value = this.getAttribute('data-method');
     });
 });
 
 // Confirm booking
-document.getElementById('confirmPayment').addEventListener('click', ()=>{
-    const form=document.getElementById('bookingForm');
-    if(!form.name.value || !form.phone.value || !form.class.value || !passengersInput.value){
-        alert("Please fill all main details.");
+document.getElementById('confirmPayment').addEventListener('click', () => {
+    const form = document.getElementById('bookingForm');
+    if (!form.name.value || !form.phone.value || !form.email.value || !form.class.value || !passengersInput.value) {
+        alert("Please fill all main details including email.");
         return;
     }
-    if(!document.getElementById('payment_method').value){
+    if (!document.getElementById('payment_method').value) {
         alert("Select a payment method.");
         return;
     }
-    if(selectedSeats.length != parseInt(passengersInput.value)){
+    if (selectedSeats.length != parseInt(passengersInput.value)) {
         alert("Please select seats equal to number of passengers.");
         return;
     }
@@ -262,14 +272,16 @@ document.getElementById('confirmPayment').addEventListener('click', ()=>{
     // Check extra passenger info
     const extraNames = form.querySelectorAll('input[name="passenger_names[]"]');
     const extraPhones = form.querySelectorAll('input[name="passenger_phones[]"]');
-    for(let i=0;i<extraNames.length;i++){
-        if(!extraNames[i].value || !extraPhones[i].value){
-            alert("Fill all extra passenger details.");
+    const extraEmails = form.querySelectorAll('input[name="passenger_emails[]"]');
+    for (let i = 0; i < extraNames.length; i++) {
+        if (!extraNames[i].value || !extraPhones[i].value || !extraEmails[i].value) {
+            alert("Fill all extra passenger details including email.");
             return;
         }
     }
 
     form.submit();
 });
+
 </script>
 @endsection
